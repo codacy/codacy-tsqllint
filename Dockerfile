@@ -15,4 +15,8 @@ COPY docs /docs/
 RUN adduser --uid 2004 --disabled-password --gecos "" docker
 RUN chown -R docker:docker /docs
 
+# Don't take advisory locks on the files .NET opens. The source is mounted read-only over NFS, where a lock
+# request can wait for the NFS server's grace period after it starts.
+ENV DOTNET_SYSTEM_IO_DISABLEFILELOCKING=1
+
 ENTRYPOINT [ "dotnet", "/opt/docker/bin/Analyzer.dll" ]
